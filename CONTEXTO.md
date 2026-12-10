@@ -16,15 +16,20 @@ Segredo necessário: `PORTAL_API_KEY`.
 - Cerca de 43–48% do valor é de bancada/comissão, sem autor individual. É esperado.
 - `REMENDO_LEGISLATURAS` (padrão 57). `docs_carregados` permite retomar o download; `--max-minutos 300`.
 
-## Estado em 28/10/2026
+## Estado em 10/12/2026
 
-- Workflow rodando todo dia com sucesso (execução 28: ETL em ~31 min, deploy ok).
-- Listas 2024–2026 completas; restavam 140 emendas com documentos a baixar.
-- Senado: os dois endpoints responderam sem erro em execuções reais. A partir desta versão o log mostra quantos
-  senadores vieram de cada endpoint e avisa se vier zero.
+- Workflow diário rodando com sucesso (execuções 75–79, de 05/12 a 09/12/2026).
+- No ar: página Apoie (só QR e botão de copiar), Instagram no topo e no rodapé, cruzamento cota × emendas.
+- Execução 39 (04/11): lista de 2024 completa, favorecidos em 100% das emendas 2024–2026, 141 pares no cruzamento.
+- 04/11/2026: a API da Câmara ficou fora do ar (HTTP 504) das ~13h às 15h UTC e a atualização inteira parou.
 
 ## Pendências
 
+- Proposta ainda sem resposta do autor: quando a API da Câmara cair, seguir a atualização com a lista de
+  parlamentares da última execução (hoje o ETL para em `parlamentares.run()`).
+- Proposta ainda sem resposta do autor: o site tem ~68 MB e `favorecidos_2025.json` (~12 MB) é baixado inteiro na
+  página de cada emenda. Dividir os arquivos de favorecidos por emenda ou lote.
+- Aviso conhecido: 1 id da Câmara de 2024 sem cadastro.
 - Vínculo das individuais: 98,5–98,9% do valor em 2024–2026. Seis autores (Fabio Garcia, Waldemar Oliveira,
   Rodolfo Nogueira, Eduardo Velloso, Bebeto, Reginete Bispo) ficavam ambíguos com homônimos `S-…` vindos dos
   suplentes da lista da legislatura do Senado; agora suplentes sem exercício são ignorados. Os quatro sem
