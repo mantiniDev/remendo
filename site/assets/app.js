@@ -417,7 +417,7 @@ pages.cota = async ({ ano }) => {
 };
 pages.apoie = async () => {
   const pix = await fetch('assets/pix.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-  const tem = !!(pix && pix.chave && pix.copia_e_cola);
+  const tem = !!(pix && pix.copia_e_cola);
   app.innerHTML = `<div class="w prose"><h1 style="font-size:clamp(30px,5vw,48px)">Apoie o Remendo</h1>
   <p class="lede">O Remendo é um projeto independente, feito por iniciativa própria e mantido sem patrocínio.</p>
   <p>O apoio é apenas uma ajuda para manter a página no ar: domínio, hospedagem e o tempo de atualizar os dados todos os dias. Quem quiser apoiar pode contribuir com qualquer valor, quando quiser. Não há contrapartida, e o site continua aberto e gratuito para todos.</p>
