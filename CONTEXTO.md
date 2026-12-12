@@ -22,11 +22,11 @@ Segredo necessário: `PORTAL_API_KEY`.
 - No ar: página Apoie (só QR e botão de copiar), Instagram no topo e no rodapé, cruzamento cota × emendas.
 - Execução 39 (04/11): lista de 2024 completa, favorecidos em 100% das emendas 2024–2026, 141 pares no cruzamento.
 - 04/11/2026: a API da Câmara ficou fora do ar (HTTP 504) das ~13h às 15h UTC e a atualização inteira parou.
+  Desde 12/12/2026, se a API da Câmara ou do Senado cair, `parlamentares.run()` segue com a lista da última
+  execução (aviso no resumo do GitHub Actions). Só para se o banco não tiver lista anterior daquela casa.
 
 ## Pendências
 
-- Proposta ainda sem resposta do autor: quando a API da Câmara cair, seguir a atualização com a lista de
-  parlamentares da última execução (hoje o ETL para em `parlamentares.run()`).
 - Proposta ainda sem resposta do autor: o site tem ~68 MB e `favorecidos_2025.json` (~12 MB) é baixado inteiro na
   página de cada emenda. Dividir os arquivos de favorecidos por emenda ou lote.
 - Aviso conhecido: 1 id da Câmara de 2024 sem cadastro.

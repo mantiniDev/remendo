@@ -112,8 +112,24 @@ def senado(con):
         log(f"Senado: {len(fora)} registros fora das listas removidos")
 
 
+def _casa(con, nome, carga):
+    """Carrega uma casa. Se a API cair, segue com a lista da última execução (já no banco), para que emendas,
+    cota e site continuem sendo atualizados. Sem lista anterior (banco novo), a falha interrompe a execução."""
+    try:
+        carga(con)
+        con.commit()
+        return True
+    except (requests.RequestException, RuntimeError, ValueError, KeyError) as e:
+        con.rollback()
+        n = con.execute("SELECT COUNT(*) FROM parlamentares WHERE casa=?", (nome,)).fetchone()[0]
+        if not n:
+            raise
+        # "::warning::" aparece como aviso no resumo da execução no GitHub Actions
+        log(f"::warning::{nome} indisponível ({e}); seguindo com os {n} parlamentares da última execução.")
+        return False
+
+
 def run():
     con = db()
-    camara(con); con.commit()
-    senado(con); con.commit()
-    print("Parlamentares atualizados.")
+    ok = [_casa(con, "Câmara", camara), _casa(con, "Senado", senado)]
+    print("Parlamentares atualizados." if all(ok) else "Parlamentares: usada a lista anterior de ao menos uma casa.")
