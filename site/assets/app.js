@@ -41,7 +41,9 @@ const cotaAno = a => J(`cota_${a}.json`).catch(() => null);  // só existe para 
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const fmtDoc = d => (d && d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : d && d.length === 11 ? d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : d || '');
 const AVISO_CRUZ = `<p class="nota"><b>Atenção.</b> Estes dados são extraídos automaticamente dos sites oficiais do governo (Câmara dos Deputados, Senado Federal e Portal da Transparência). Um mesmo CNPJ aparecer como fornecedor da cota e como favorecido de emenda <b>não indica irregularidade</b>: pode ser, por exemplo, uma entidade que presta serviços e também executa projetos. Toda informação precisa de <b>verificação confirmada na fonte oficial</b> antes de qualquer uso ou conclusão. Viu algo errado? <a href="${REPO}/issues/new" rel="noopener">Corrigir um dado</a>.</p>`;
-const favorecidosAno = a => J(`favorecidos_${a}.json`).catch(() => ({}));  // arquivo novo: some antes da 1ª carga
+// Favorecidos em 256 lotes por ano: a página da emenda baixa só o lote do código. A mesma conta está em export.py (lote).
+const loteFav = c => { let h = 0; for (const ch of c) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0; return (((h ^ (h >>> 16)) >>> 0) % 256).toString(16).padStart(2, '0'); };
+const favorecidosEmenda = (a, c) => J(`favorecidos/${a}/${loteFav(c)}.json`).then(d => d[c]).catch(() => undefined);  // lote vazio não existe
 const bar = p => `<div class="bar" role="img" aria-label="${esc(pct(p))} pago"><i style="width:${Math.max(0, Math.min(100, p || 0))}%"></i></div>`;
 const wait = () => { app.innerHTML = '<p class="mu m">Carregando…</p>'; };
 const emendasAno = a => J(`emendas_${a}.json`);
@@ -299,7 +301,7 @@ pages.emenda = async ({ ano }) => {
   <section id="fav"></section>
   ${irmas.length ? `<section><h2>Outras linhas com o mesmo código</h2><p class="mu">A fonte divide uma mesma emenda em mais de uma linha (por exemplo, uma parte “transferência especial” e outra “finalidade definida”).</p><div id="t"></div></section>` : ''}</div>`;
   if (irmas.length) dataTable(document.getElementById('t'), colsEmendas, irmas, { sort: 5 });
-  const F = (await favorecidosAno(a))[e.codigo.split('~')[0]];
+  const F = await favorecidosEmenda(a, e.codigo.split('~')[0]);
   const box = document.getElementById('fav');
   if (!F || !F.f || !F.f.length) {
     box.innerHTML = `<h2>Quem recebeu</h2><p class="mu">${e.n_documentos ? 'O favorecido dos empenhos desta emenda ainda não foi consultado. A carga é feita aos poucos, todos os dias.' : 'Sem empenhos carregados.'}</p>`;
