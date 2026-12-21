@@ -51,6 +51,7 @@ jobs:
           rm -rf _site && mkdir -p _site/dados
           cp -r site/. _site/
           cp saida/*.json saida/*.csv _site/dados/
+          cp -r saida/favorecidos _site/dados/
           touch _site/.nojekyll
           du -sh _site
       - uses: actions/upload-pages-artifact@v3

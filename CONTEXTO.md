@@ -24,11 +24,13 @@ Segredo necessário: `PORTAL_API_KEY`.
 - 04/11/2026: a API da Câmara ficou fora do ar (HTTP 504) das ~13h às 15h UTC e a atualização inteira parou.
   Desde 12/12/2026, se a API da Câmara ou do Senado cair, `parlamentares.run()` segue com a lista da última
   execução (aviso no resumo do GitHub Actions). Só para se o banco não tiver lista anterior daquela casa.
+- Desde 21/12/2026 a página da emenda baixa só `dados/favorecidos/{ano}/{lote}.json` (~50 KB), em vez do
+  `favorecidos_{ano}.json` inteiro (~12 MB). São 256 lotes por ano; o lote vem de um hash do código-base, com a
+  mesma conta em `export.py` (`lote`) e `app.js` (`loteFav`): mudar uma exige mudar a outra. O arquivo inteiro
+  continua sendo publicado para a página Dados abertos.
 
 ## Pendências
 
-- Proposta ainda sem resposta do autor: o site tem ~68 MB e `favorecidos_2025.json` (~12 MB) é baixado inteiro na
-  página de cada emenda. Dividir os arquivos de favorecidos por emenda ou lote.
 - Aviso conhecido: 1 id da Câmara de 2024 sem cadastro.
 - Vínculo das individuais: 98,5–98,9% do valor em 2024–2026. Seis autores (Fabio Garcia, Waldemar Oliveira,
   Rodolfo Nogueira, Eduardo Velloso, Bebeto, Reginete Bispo) ficavam ambíguos com homônimos `S-…` vindos dos

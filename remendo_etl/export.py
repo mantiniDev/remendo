@@ -1,5 +1,5 @@
 """Gera os arquivos que o site consome (JSON) e os downloads da página Dados abertos (CSV)."""
-import csv, json, os, re
+import csv, json, os, re, shutil
 from .common import agora, db, norm
 from . import emendas as _em
 
@@ -35,6 +35,30 @@ def natureza(modalidade):
     if m.startswith("90") or "APLICAC" in m and "DIRETA" in m:
         return "direta"
     return "publica" if m else None
+
+
+LOTES = 256  # favorecidos/{ano}/{lote}.json: a página da emenda baixa só o lote do seu código
+
+
+def lote(codigo):
+    """Lote do código-base (hash de 32 bits, base 31, com mistura final). A mesma conta está em site/assets/app.js (loteFav)."""
+    h = 0
+    for ch in codigo:
+        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    h ^= h >> 16  # mistura os bits altos: sem isso os lotes ficam muito desiguais
+    return format(h % LOTES, "02x")
+
+
+def exporta_lotes(ano, dados):
+    pasta = os.path.join(SAIDA, "favorecidos", str(ano))
+    shutil.rmtree(pasta, ignore_errors=True)
+    os.makedirs(pasta)
+    lotes = {}
+    for b, d in dados.items():
+        lotes.setdefault(lote(b), {})[b] = d
+    for nome, conteudo in lotes.items():
+        with open(os.path.join(pasta, f"{nome}.json"), "w", encoding="utf-8") as f:
+            json.dump(conteudo, f, ensure_ascii=False, separators=(",", ":"))
 
 
 def favorecidos_por_emenda(con):
@@ -345,8 +369,10 @@ def run():
             json.dump([{k: v for k, v in l.items() if v not in (None, "") and k not in ("favorecido_cnpj", "favorecido_nome", "indicado_por")}
                        for l in linhas], f, ensure_ascii=False, separators=(",", ":"))
         bases = {l["codigo"].split("~")[0] for l in linhas}
-        with open(os.path.join(SAIDA, f"favorecidos_{ano}.json"), "w", encoding="utf-8") as f:  # lido pela página da emenda
-            json.dump({b: favs[b] for b in sorted(bases) if b in favs}, f, ensure_ascii=False, separators=(",", ":"))
+        dados = {b: favs[b] for b in sorted(bases) if b in favs}
+        with open(os.path.join(SAIDA, f"favorecidos_{ano}.json"), "w", encoding="utf-8") as f:  # arquivo inteiro: dados abertos
+            json.dump(dados, f, ensure_ascii=False, separators=(",", ":"))
+        exporta_lotes(ano, dados)  # em pedaços: lido pela página da emenda
     destinos = [dict(ano=a, base=b, uf=u, **{k: round(v, 2) if k != "n" else v for k, v in d.items()}) for (a, b, u), d in sorted(ufs.items())]
     for l in destinos:
         l["pct_pago"] = round(min(100.0, 100 * l["pago"] / l["empenhado"]), 1) if l["empenhado"] else 0
